@@ -4,9 +4,13 @@ OUT=sys.argv[1];OLD=sys.argv[2] if len(sys.argv)>2 else '';os.makedirs(OUT,exist
 H=os.path.dirname(os.path.abspath(__file__));TT=json.load(open(H+'/tt.json',encoding='utf8'))
 now=D.datetime.now(D.timezone(D.timedelta(hours=8)));ms=int(time.time()*1000);today=now.date()
 def get(u,t=60):
-    r=subprocess.run(['curl','-sSL','--fail','--compressed','--retry','2','--retry-delay','5','-m',str(t),'-A','Mozilla/5.0 (compatible; tainan-sewer-walk; +https://anon5523.github.io/tainan-sewer-walk/)',u],capture_output=True)
-    if r.returncode:raise RuntimeError('curl %d %s'%(r.returncode,r.stderr.decode(errors='replace').strip()[-120:]))
-    return r.stdout
+    e=''
+    for x in([],['--http1.1','--tls-max','1.2']):
+        r=subprocess.run(['curl','-sSL','--fail','--compressed','--retry','2','--retry-delay','5','-m',str(t),*x,'-A','Mozilla/5.0 (compatible; tainan-sewer-walk; +https://anon5523.github.io/tainan-sewer-walk/)',u],capture_output=True)
+        # 有些主機送完資料沒有正常收線（56），內容其實完整；後面解析會再檢查
+        if r.returncode==0 or r.returncode==56 and len(r.stdout)>400:return r.stdout
+        e='curl %d %s (%d)'%(r.returncode,r.stderr.decode(errors='replace').strip()[-90:],len(r.stdout))
+    raise RuntimeError(e)
 txt=lambda u,t=60:get(u,t).decode('utf-8-sig',errors='replace')
 def news(h):
     o=[];S=set()

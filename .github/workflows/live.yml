@@ -11,6 +11,8 @@ permissions:
 concurrency: live
 jobs:
   run:
+    # 只在公開儲存庫執行（標準主機免費），改成私人就自動停，不會用到付費時數
+    if: ${{ !github.event.repository.private }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
